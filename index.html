@@ -422,6 +422,11 @@ body[data-skin=white] .dedit input,body[data-skin=white] .dedit select{backgroun
 .kbm{z-index:50;background:var(--panel2)!important;opacity:1!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 12px 32px rgba(0,0,0,.55)}
 
 .pdnote{padding:12px 14px;border-radius:14px;background:var(--field);color:var(--mute)}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;background:#fff;color:#1f2937}
+.gbtn svg{width:18px;height:18px;flex:none}
+.syncpill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--panel2);color:var(--mute);white-space:nowrap}
+.syncpill.ok{color:var(--mint)}.syncpill.bad{color:var(--pink)}.syncpill.busy{color:var(--sky)}
+.syncpill i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
 </style></head><body><div id="app"><p class="wrap">Loading your bills...</p></div>
 <script type="application/json" id="state">null</script>
 <script id="main">{
@@ -747,7 +752,7 @@ function homeParts(F){
     out.checks='<div class="card"><h2 style="font-size:20px;margin:0 0 4px">Set up your pay</h2><p class="mute" style="margin:0 0 14px">Tell the app when you get paid. Your paychecks fill in after you save.</p><div class="g2">'+
       sel_(pre+'freq','How often you get paid',Object.keys(FREQ).map(k=>[k,FREQL[k]]),SD.freq)+
       (SD.freq==='weekly'||SD.freq==='biweekly'||SD.freq==='varies'?fld(pre+'anchor','Your most recent payday','date',SD.anchor):SD.freq==='monthly'?fld(pre+'mday','Payday (day of month)','number',SD.mday,' step="1" min="1" max="31"'):fld(pre+'semi1','First payday','number',SD.semi1,' step="1" min="1" max="31"')+fld(pre+'semi2','Second payday (31 = last day)','number',SD.semi2,' step="1" min="1" max="31"'))+
-      '</div><p class="mute small" style="margin:12px 0 0">Use the day the money hits your account, not the start of the pay period. Add your accounts, pay rate, and bills in Settings anytime. <button type="button" class="undo-l" data-needs="1" style="padding:0">What you will need</button></p><div class="drop" style="margin-top:14px"><input type="file" id="suupl" accept="application/pdf" multiple style="display:none"><button type="button" class="btn ghost sm" id="suuplbtn">Or upload pay statements (PDF)</button><p class="mute small" style="margin:8px 0 0">'+esc(suMsg||'Upload 3 or more for the best match. The app fills in your pay schedule and take-home. Nothing saves until you tap Save.')+'</p>'+(suAmb?'<div class="btns" style="margin-top:8px;justify-content:center"><button type="button" class="btn ghost sm" data-sufreq="biweekly">Every 2 weeks</button><button type="button" class="btn ghost sm" data-sufreq="semimonthly">Twice a month</button></div>':'')+'</div><div class="btns"><button class="btn" data-setupdone="1"'+((SD.freq==='weekly'||SD.freq==='biweekly'||SD.freq==='varies')&&!SD.anchor?' disabled':'')+'>Save and show my paychecks</button></div></div>';
+      '</div><p class="mute small" style="margin:12px 0 0">Use the day the money hits your account, not the start of the pay period. Add your accounts, pay rate, and bills in Settings anytime. <button type="button" class="undo-l" data-needs="1" style="padding:0">What you will need</button></p><div class="drop" style="margin-top:14px"><input type="file" id="suupl" accept="application/pdf" multiple style="display:none"><button type="button" class="btn ghost sm" id="suuplbtn">Or upload pay statements (PDF)</button><p class="mute small" style="margin:8px 0 0">'+esc(suMsg||'Upload 3 or more for the best match. The app fills in your pay schedule and take-home. Nothing saves until you tap Save.')+'</p>'+(suAmb?'<div class="btns" style="margin-top:8px;justify-content:center"><button type="button" class="btn ghost sm" data-sufreq="biweekly">Every 2 weeks</button><button type="button" class="btn ghost sm" data-sufreq="semimonthly">Twice a month</button></div>':'')+'</div><div class="btns"><button class="btn" data-setupdone="1"'+((SD.freq==='weekly'||SD.freq==='biweekly'||SD.freq==='varies')&&!SD.anchor?' disabled':'')+'>Save and show my paychecks</button></div>'+(!(window.FinancesSync&&window.FinancesSync.user)?'<p class="mute small" style="margin:12px 0 0;text-align:center">Already set up on another device? <button type="button" class="undo-l" id="fbsignin" style="padding:0">Sign in with Google</button></p>':'')+'</div>';
     out.move='';out.due='';out.fc='';}
   return out;
 }
@@ -800,12 +805,22 @@ function jobCard(j){
   '<div class="row" style="margin-top:10px"><span class="mute">Usual take-home'+IB('usual')+'</span><span class="amt">'+money(baseNet(j))+'</span></div>'+
   bon+'<div class="btns"><button class="btn ghost sm" data-badd="'+esc(j.id)+'">Add bonus</button>'+'</div>'+(S.jobs.length>1?rmWide('job|'+j.id,'Delete job'):'')+'</div></details>';
 }
+const GICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>';
+function syncCard(){
+  const fs=window.FinancesSync||{};
+  if(fs.user){
+    const st=fs.status==='synced'?['ok','Synced']:fs.status==='syncing'?['busy','Syncing']:fs.status==='offline'?['','Offline']:fs.status==='error'?['bad','Sync paused']:['','Connected'];
+    const t=fs.lastSyncAt?new Date(fs.lastSyncAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+    return '<div class="sgh">Cloud sync</div><div class="card"><div class="row"><div style="min-width:0"><b style="display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis">'+esc(fs.user.email||'Signed in')+'</b><span class="mute small">'+(t?'Last synced '+t:'Private to your Google account')+'</span></div><span class="syncpill '+st[0]+'"><i></i>'+st[1]+'</span></div>'+(fs.error?'<p class="small" style="color:var(--pink);margin:8px 0 0">'+esc(fs.error)+'</p>':'')+'<div class="btns"><button class="btn ghost sm" id="fbsyncnow">Sync now</button><button class="btn ghost sm" id="fbsignout">Sign out</button></div></div>';
+  }
+  return '<div class="sgh">Cloud sync</div><div class="card"><h2 style="font-size:17px;margin:0 0 6px">Sync across devices</h2><p class="mute small" style="margin:0 0 12px">Optional. Sign in with Google to automatically back up and sync between your Mac and iPhone. Your data is locked strictly to your own account.</p>'+(fs.error?'<p class="small" style="color:var(--pink);margin:0 0 10px">'+esc(fs.error)+'</p>':'')+'<button type="button" class="gbtn" id="fbsignin">'+GICON+'<span>Sign in with Google</span></button></div>';
+}
 function settingsView(){
   const evenTot=r2(S.bills.filter(b=>active(b)&&b.freq!=='once').reduce((s,b)=>s+monthlyEq(b),0));
   const lay='<div data-reorder="layout">'+S.layout.map((k,i)=>'<div class="reo" data-key="'+k+'"><span class="handle" data-handle aria-label="Drag">'+IC.grip+'</span><span class="nm">'+LNAME[k]+'</span><label class="chk" style="margin-left:6px"><input type="checkbox" id="show|'+k+'" data-f="show|'+k+'"'+(S.hidden.includes(k)?'':' checked')+' aria-label="Show '+LNAME[k]+'"></label></div>').join('')+'</div>';
-  const tiles='<div data-reorder="tiles" data-axis="x" style="margin-top:6px">'+tileOrder().map((id,i)=>'<span class="reo h" data-key="'+esc(id)+'"><span class="handle" data-handle aria-label="Drag">'+IC.grip+'</span>'+esc(tileName(acct(id)))+'<button class="arw" style="margin-left:6px" data-mvup="tiles|'+i+'" aria-label="Move left">\u2190</button><button class="arw" data-mvdn="tiles|'+i+'" aria-label="Move right">\u2192</button></span>').join('')+'</div>';
+  const tiles='<div data-reorder="tiles" data-axis="x" style="margin-top:6px">'+tileOrder().map((id,i)=>'<span class="reo h" data-key="'+esc(id)+'"><span class="handle" data-handle aria-label="Drag">'+IC.grip+'</span>'+esc(tileName(acct(id)))+'<button class="arw" style="margin-left:6px" data-mvup="tiles|'+i+'" aria-label="Move left">\u2190</button><button class="arw" style="margin-left:6px" data-mvdn="tiles|'+i+'" aria-label="Move right">\u2192</button></span>').join('')+'</div>';
   const accts=S.accounts.map(a=>{const pre='a|'+esc(a.id)+'|',k='acct:'+a.id;return '<details class="arow" data-sec="'+esc(k)+'"'+(openSecs.has(k)?' open':'')+'><summary><span class="an"><b>'+esc(a.name||'Account')+(a.last4?' <span class="mute">\u2022\u2022'+esc(a.last4)+'</span>':'')+'</b><small class="mute">'+({checking:'Checking',savings:'Savings',credit:'Credit card'}[a.type||'checking'])+'</small></span><span class="amt">'+money(abal(a))+'</span>'+IC.chev+'</summary><div class="ab"><div class="g3">'+fld(pre+'name','Name','text',a.name)+fld(pre+'last4','Last 4','text',a.last4||'',' inputmode="numeric" maxlength="4"')+sel_(pre+'type','Type',[['checking','Checking'],['savings','Savings'],['credit','Credit card']],a.type||'checking')+'</div><div class="g3" style="margin-top:10px">'+fld(pre+'bal',a.type==='credit'?'Current balance':'Balance','number',abal(a).toFixed(2))+(a.type==='credit'?fld(pre+'limit','Credit limit','number',has(a.limit)?a.limit:'')+fld(pre+'apr','APR %','number',has(a.apr)?a.apr:''):'')+'</div>'+(S.accounts.length>1?rmWide('acct|'+a.id,'Delete account'):'')+'</div></details>'}).join('');
-  return '<div class="sgh">Money</div>'+
+  return syncCard()+'<div class="sgh">Money</div>'+
   '<div class="card"><h2 style="font-size:17px;margin:0 0 6px">Accounts</h2>'+accts+'<div class="btns"><button class="btn ghost sm" id="aadd">Add account</button></div></div>'+
   '<div class="card"><h2 style="font-size:17px;margin:0 0 6px">Jobs and pay</h2>'+S.jobs.map(jobCard).join('')+(S.jobs.length===1?'<div style="margin-top:12px">'+depEditor(S.jobs[0])+'</div>':'')+(S.jobs.length<5?'<div class="btns"><button class="btn ghost sm" id="jadd">Add job</button></div>':'')+'</div>'+
   '<div class="sgh">Planning</div>'+
@@ -842,9 +857,15 @@ async function save(){
   S.savedAt=Date.now();try{S.hist=S.hist||{};S.hist[today]={c:r2(S.accounts.filter(a=>a.type!=='credit').reduce((s,a)=>s+abal(a),0)),d:r2(S.accounts.filter(a=>a.type==='credit').reduce((s,a)=>s+abal(a),0))};const hk=Object.keys(S.hist).sort();hk.slice(0,Math.max(0,hk.length-400)).forEach(k=>delete S.hist[k])}catch(e){}
   let lsOk=false;try{localStorage.setItem(KEY,JSON.stringify(S));lsOk=true}catch(e){}
   const idbOk=await idbSet(KEY,S);
-  status=(idbOk||lsOk)?'Saved':'Could not save on this device';
+  const fs=window.FinancesSync;
+  if(fs&&fs.user){
+    const synced=await fs.push(S);
+    status=synced?'Synced':(navigator.onLine?(idbOk||lsOk?'Saved on device':'Could not save'):'Saved offline');
+  }else{
+    status=(idbOk||lsOk)?'Saved':'Could not save on this device';
+  }
   paintStatus();
-  if(status==='Saved')setTimeout(()=>{if(status==='Saved'){status='';const el=document.getElementById('status');if(el)el.remove()}},1800);
+  if(status==='Saved'||status==='Synced')setTimeout(()=>{if(status==='Saved'||status==='Synced'){status='';const el=document.getElementById('status');if(el)el.remove()}},1800);
 }
 function depMap(p){const j=job(p.job),c=S.checks[p.key]||{},net=has(c.net)&&num(c.net)>0?num(c.net):estNet(p),out={};let left=net;
   (j.splits||[]).forEach(s=>{if(!acct(s.acct)||s.acct===j.deposit)return;let v=s.kind==='pct'?r2(net*num(s.val)/100):num(s.val);v=r2(Math.max(0,Math.min(v,left)));left=r2(left-v);out[s.acct]=r2((out[s.acct]||0)+v)});
@@ -1024,6 +1045,9 @@ app.addEventListener('click',e=>{
     if(isIOS&&navigator.share&&typeof File!=='undefined'){try{const f=new File([data],name,{type:'application/json'});if(!navigator.canShare||navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});ok=true}}catch(e){if(e&&e.name==='AbortError')why='declined'}}
     if(!ok&&why!=='declined'){try{const blob=new Blob([data],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},1000);ok=true}catch(e){}}
     noteToast(ok?'Saved '+name+'.':why==='declined'?'Not saved.':'Could not save backup.')})();return}
+  if(t.id==='fbsignin'){if(window.FinancesSync&&window.FinancesSync.signIn)window.FinancesSync.signIn();else noteToast('Connect to the internet once to sign in.');return}
+  if(t.id==='fbsignout'){if(window.FinancesSync&&window.FinancesSync.signOut)window.FinancesSync.signOut();return}
+  if(t.id==='fbsyncnow'){if(window.FinancesSync&&window.FinancesSync.syncNow)window.FinancesSync.syncNow();return}
   if(t.id==='copy'){const msg=document.getElementById('copymsg');try{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>{msg.textContent='Copied.'},()=>{msg.textContent='Copy was blocked on this device.'})}catch(err){msg.textContent='Copy was blocked on this device.'}return}
   if(t.id==='impbtn'){const el=document.getElementById('impfile');if(el)el.click();return}
   if(t.id==='restoreok'){try{const raw=JSON.parse(document.getElementById('restore').value);if(!raw||typeof raw!=='object'||!Array.isArray(raw.accounts))throw 0;const n=migrate(raw);if(n&&Array.isArray(n.bills)){S=n;LAYOUT.forEach(k=>{if(!S.layout.includes(k))S.layout.push(k)});sel=null;view='home';PD=null;render();save();noteToast('Backup restored.')}else throw 0}catch(err){status='That backup could not be read.';paintStatus()}return}
@@ -1144,7 +1168,7 @@ const GUIDE=[
 ['Pay what-if','Try different hours, a raise, or a bonus to see what a check would look like and what would be left after bills.'],
 ['Debt payoff','Credit cards show up on their own, and loans show up when a bill has a balance. Use the switch on each one to keep it in or out of the plan. Everything is edited under its bill: tap a debt to jump to its bill, then change Balance left, APR, type, or payment there. For a credit card, its payment bill has the card balance, APR, and limit under Card. Use Add a loan or debt for student loans, car loans, medical bills and more. Each one shows its type. Add extra per month to see when your cards are paid off and how much interest you pay. "Highest interest first" saves the most money. "Smallest balance first" clears a card sooner. If one card has both the highest rate and the smallest balance, both choices give the same result. Bills set to a card add to that card each month. Turn on "What if my bills stop going on my cards" to see payoff if you pay them another way.'],
 ['Settings','Change colors, reorder or hide home sections and account tiles, add accounts and jobs (up to 5), set where your check is deposited (including part of it going to other accounts as a set amount or a percent), pick how checks are split, and set the amount to always keep in your bills account. Use Backup to download or copy your data before big changes.'],
-['Saving','Your changes save on their own a few seconds after you make them. They stay in this browser on this device, so always open the planner the same way. Clearing your browser data erases them. Use Copy backup in Settings now and then, and keep the copy somewhere safe, like your Notes app.']];
+['Saving','Your changes save on their own a few seconds after you make them, right on this device. Optionally sign in with Google in Settings (under Cloud sync) to keep your data backed up and synced automatically between your Mac and iPhone. Each account is locked privately to its own Google login. You can also download a backup file anytime in Settings.']];
 function openGuide(){let s=document.getElementById('gds');if(!s){s=document.createElement('div');s.id='gds';s.className='ais';s.setAttribute('role','dialog');s.setAttribute('aria-label','How to use');
   s.innerHTML='<div class="aih"><b>How to use</b><button class="aix" type="button">Done</button></div><div class="aim" style="display:block">'+GUIDE.map((g,i)=>'<details class="gd"'+(i===0?' open':'')+'><summary>'+esc(g[0])+'</summary><p>'+esc(g[1])+'</p></details>').join('')+'</div>';
   document.body.appendChild(s);s.querySelector('.aix').onclick=()=>{s.hidden=true}}s.hidden=false}
@@ -1206,9 +1230,15 @@ function openNeeds(){let s=document.getElementById('nds');if(s)s.remove();s=docu
   document.body.appendChild(s);s.querySelector('.aix').onclick=()=>{s.remove();try{localStorage.setItem('bpneed:'+S.cid,'1')}catch(e){}}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-needs]')){e.preventDefault();openNeeds()}});
 try{if(S.setup&&!localStorage.getItem('bpneed:'+S.cid))setTimeout(openNeeds,400)}catch(e){if(S.setup)setTimeout(openNeeds,400)}
+window.__financesGetState=()=>S;
+window.__financesToast=noteToast;
+window.__financesSyncRender=()=>{const ae=document.activeElement;if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'))return;paint()};
+window.__financesApplyRemote=(remote,msg)=>{try{const n=migrate(remote);if(!n||!Array.isArray(n.bills))return;S=n;LAYOUT.forEach(k=>{if(!S.layout.includes(k))S.layout.push(k)});PD=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}idbSet(KEY,S).catch(()=>{});paint();if(msg)noteToast(msg)}catch(e){}};
 render();
 idbGet(KEY).then(L=>{if(L&&((L.savedAt||0)>(S.savedAt||0))){S=migrate(L);LAYOUT.forEach(k=>{if(!S.layout.includes(k))S.layout.push(k)});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}}).catch(()=>{});
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
 }
-</script></body></html>
+</script>
+<script type="module" src="./firebase-sync.js"></script>
+</body></html>

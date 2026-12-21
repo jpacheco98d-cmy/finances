@@ -1,0 +1,146 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structure:
+//
+// Collection path: users/{userId}/app/state
+// Document ID: state (single fixed document per authenticated user)
+// Ownership: Bound strictly to the {userId} path segment (no uid field in doc)
+// Operations:
+//   - get, create, update, delete: Allowed only for the owning user with a
+//     verified email (Google Sign-In sets email_verified to true automatically).
+//   - list on users/{userId}/app: Explicitly denied.
+//   - All other collections and documents (including users/{userId}): Denied.
+//
+// Fields (ALL required on both create and update; NO other fields allowed):
+//   - payload: string (required, length 1..900000 chars)
+//       Serialized Finances planner JSON state.
+//       Note: Firestore's string.size() counts Unicode characters (code points),
+//       not UTF-8 bytes; Firestore still enforces its 1 MiB document byte cap.
+//   - savedAt: int | float (required, >= 0 and <= 8640000000000000)
+//       Client Unix millisecond timestamp (upper bound matches JS Date max;
+//       also rejects NaN and +/-Infinity via range comparison).
+//   - updatedAt: timestamp (required, must equal request.time)
+//       Server timestamp set via FieldValue.serverTimestamp() on every write.
+//       Clients must include serverTimestamp() on every create and update
+//       (including merge/partial updates) or the write will be rejected.
+//   - schemaVersion: int (required, >= 1 and <= 100)
+//       Integer planner schema version for client-side migrations.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request comes from an authenticated Firebase user.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user's email claim is present and verified.
+    // Google Sign-In sets token.email_verified == true automatically.
+    // Requiring this blocks anonymous users and unverified email/password
+    // accounts from reading or writing data.
+    function hasVerifiedEmail() {
+      return isAuthenticated() &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email_verified == true;
+    }
+
+    // Check if the authenticated, email-verified user owns the {userId} path.
+    // Note: No document-level uid field is stored in app/state because the
+    // schema allows only ['payload', 'savedAt', 'updatedAt', 'schemaVersion'].
+    function isOwner(userId) {
+      return hasVerifiedEmail() && request.auth.uid == userId;
+    }
+
+    // Validate that all required keys are present in the document map.
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate that no extraneous keys exist in the document map.
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate the serialized JSON planner payload string.
+    function isValidPayload(value) {
+      return value is string &&
+             value.size() > 0 &&
+             value.size() <= 900000;
+    }
+
+    // Validate the client Unix ms timestamp (int or float, finite, >= 0).
+    // 8640000000000000 is JavaScript's maximum representable Date value (ms);
+    // both bounds evaluate to false for NaN, -Infinity, and +Infinity.
+    function isValidSavedAt(value) {
+      return (value is int || value is float) &&
+             value >= 0 &&
+             value <= 8640000000000000;
+    }
+
+    // Validate that updatedAt is a Firestore timestamp set to request.time.
+    function isServerTimestamp(value) {
+      return value is timestamp &&
+             value == request.time;
+    }
+
+    // Validate the integer schema version within expected bounds.
+    function isValidSchemaVersion(value) {
+      return value is int &&
+             value >= 1 &&
+             value <= 100;
+    }
+
+    // ===============================================================
+    // Domain Validator (called on BOTH create and update)
+    // ===============================================================
+
+    function isValidAppState(data) {
+      let allowedFields = ['payload', 'savedAt', 'updatedAt', 'schemaVersion'];
+      return data is map &&
+             hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, allowedFields) &&
+             isValidPayload(data.payload) &&
+             isValidSavedAt(data.savedAt) &&
+             isServerTimestamp(data.updatedAt) &&
+             isValidSchemaVersion(data.schemaVersion);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Single strictly private planner state document per user.
+    // Note: Uses explicit `get` rather than `read` so collection listing is
+    // never granted here (and is explicitly denied on app/{docId} below).
+    match /users/{userId}/app/state {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidAppState(request.resource.data);
+      allow update: if isOwner(userId) && isValidAppState(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    // Explicitly deny listing users/{userId}/app and any document ID other
+    // than `state`. (Rules on overlapping paths are OR'd, so `state` remains
+    // accessible to its verified owner for get/create/update/delete only.)
+    match /users/{userId}/app/{docId} {
+      allow list: if false;
+      allow get, write: if false;
+    }
+
+    // Default deny all other paths (including users/{userId} and any other
+    // collections or subcollections).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

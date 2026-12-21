@@ -1,35 +1,26 @@
 # Finances
 
-Personal paycheck and bill planner packaged as an installable Progressive Web App (PWA) for Mac and iPhone. All user data stays on the device (IndexedDB + localStorage) with no accounts, analytics, or tracking.
+Personal paycheck and bill planner PWA with optional **Google Sign-In + Cloud Firestore** sync between Mac and iPhone, offline PDF parsing, and zero analytics or tracking.
+
+## Live URLs
+- **Firebase Hosting:** https://finances-app-jp98-426ee.web.app
+- **GitHub Pages:** https://jpacheco98d-cmy.github.io/finances/
+
+Both URLs connect to the same Firebase project (`finances-app-jp98-426ee`). Each signed-in user's data is stored privately at `users/{uid}/app/state`, locked strictly by `firestore.rules` to their verified Google account. Signing in is optional—device-only mode works offline out of the box.
 
 ## Install on Mac & iPhone
+- **iPhone (Safari):** Open either URL → **Share** → **Add to Home Screen** → **Add**.
+- **Mac (Safari):** Open either URL → **File → Add to Dock…** → **Add**.
+- **Mac (Chrome):** Click the **Install** icon in the address bar.
 
-Deploy once to Cloud Run (HTTPS is required for iOS/macOS PWA installation), then open your URL:
-
-- **iPhone (Safari):** Open the URL → tap **Share** → **Add to Home Screen** → **Add**. It launches full-screen with its own icon and works offline.
-- **Mac (Safari):** Open the URL → **File → Add to Dock...** → **Add**. It opens in its own standalone macOS app window in your Dock and Spotlight.
-- **Mac (Chrome):** Open the URL → click the **Install Finances** icon in the address bar.
-
-## Deploy to Cloud Run (with Gemini Ask helper)
-
-Keep your `GEMINI_API_KEY` in Google Cloud Secret Manager — never in client code:
-
+## Deploying future updates
 ```bash
-# 1. Store your Gemini API key as a secret (one-time)
-printf '%s' "YOUR_GEMINI_API_KEY" | gcloud secrets create GEMINI_API_KEY --data-file=-
+# Deploy app updates to Firebase Hosting (keeps all user data intact)
+npx -y firebase-tools@latest deploy --only hosting
 
-# 2. Deploy the PWA + /api/ask serverless endpoint
-gcloud run deploy finances \
-  --source . \
-  --region us-west1 \
-  --allow-unauthenticated \
-  --set-secrets=GEMINI_API_KEY=GEMINI_API_KEY:latest
-```
+# Also push to GitHub Pages
+git push origin main
 
-## Run locally
-
-```bash
-npm install
-GEMINI_API_KEY=your_key npm start
-# Open http://localhost:8080
+# Deploy Firestore rules changes (if ever modified)
+npx -y firebase-tools@latest deploy --only firestore:rules
 ```

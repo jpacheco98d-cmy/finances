@@ -1,0 +1,56 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Finances",
+        "supportEmail": "jpacheco98d@gmail.com",
+        "authorizedRedirectUris": [
+          "https://finances-app-jp98-426ee.firebaseapp.com/__/auth/handler",
+          "https://finances-app-jp98-426ee.web.app/__/auth/handler",
+          "http://localhost:5000"
+        ]
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "us-west1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "firestore.indexes.json",
+      "server.js",
+      "package.json",
+      "Dockerfile",
+      "README.md",
+      "ANTIGRAVITY-PROMPT.md",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "/@(index.html|sw.js|manifest.json|firebase-sync.js)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(png|js)",
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          }
+        ]
+      }
+    ]
+  }
+}
