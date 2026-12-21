@@ -29,7 +29,16 @@
       "Dockerfile",
       "README.md",
       "ANTIGRAVITY-PROMPT.md",
+      ".git",
+      ".git/**",
+      ".firebase",
+      ".firebase/**",
+      ".firebaserc",
+      ".gitignore",
+      ".dockerignore",
+      ".nojekyll",
       "**/.*",
+      "**/.*/**",
       "**/node_modules/**"
     ],
     "headers": [
