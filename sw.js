@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finances-v5';
+const CACHE_NAME = 'finances-v6';
 const APP_SHELL = [
   './',
   './index.html',
