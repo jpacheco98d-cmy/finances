@@ -856,7 +856,7 @@ function settingsView(){
   '<div class="card"><h2 style="font-size:17px;margin:0 0 10px">Appearance</h2><div class="seg" role="group" aria-label="Color">'+[['blue','Blue'],['navy','Navy'],['black','Black'],['white','White']].map(s=>'<button data-skin="'+s[0]+'" aria-pressed="'+((S.skin||'blue')===s[0])+'">'+s[1]+'</button>').join('')+'</div></div>'+
   '<div class="card" id="homesec"><h2 style="font-size:17px;margin:0 0 10px">Home screen</h2><div class="seg" style="margin-bottom:10px" role="group" aria-label="Home screen preset"><button type="button" data-hpreset="lean" aria-pressed="'+((S.hidden||[]).length===LEAN_HIDDEN.length&&LEAN_HIDDEN.every(k=>S.hidden.includes(k)))+'">Calm view</button><button type="button" data-hpreset="all" aria-pressed="'+(!(S.hidden||[]).length)+'">Show all</button></div>'+lay+'<p class="mute small" style="margin:10px 0 0">To move account tiles, press and hold one on the home screen.</p></div>'+
   '<div class="sgh">Help</div>'+
-  '<div class="card lst"><button class="lrw" data-guide>How to use the app'+IC.chev+'</button><button class="lrw" data-needs="1">What you will need'+IC.chev+'</button></div>'+
+  '<div class="card lst"><button class="lrw" data-guide>How to use the app'+IC.chev+'</button><button class="lrw" data-needs="1">What you will need'+IC.chev+'</button><button class="lrw" data-whatsnew="1"><span>What\u2019s new</span><span style="display:inline-flex;align-items:center;gap:6px"><span class="mute small">v'+APP_VERSION+'</span>'+IC.chev+'</span></button></div>'+
   '<div class="sgh">Your data</div>'+
   '<div class="card"><h2 style="font-size:17px;margin:0 0 10px">Backup</h2><div class="btns" style="margin-top:0"><button class="btn ghost sm" id="dlbak">Download backup</button><input type="file" id="impfile" accept=".json,.html,.htm,application/json,text/html" style="display:none"><button class="btn ghost sm" id="impbtn">Import backup file</button><button class="btn ghost sm" id="copy">Copy backup</button><button class="btn ghost sm" id="csvb">Export bills (CSV)</button><button class="btn ghost sm" id="csvh">Export history (CSV)</button><span class="mute small" id="copymsg"></span></div><details style="margin-top:10px"><summary class="mute small" style="cursor:pointer">Restore from a backup</summary><textarea id="restore" rows="4" style="margin-top:8px" aria-label="Paste backup"></textarea><div class="btns"><button class="btn ghost sm" id="restoreok">Restore</button></div></details>'+
   rmWide('fresh|all','Start fresh (erase everything)')+'</div>';
@@ -1260,6 +1260,20 @@ function openNeeds(){let s=document.getElementById('nds');if(s)s.remove();s=docu
   s.innerHTML='<div class="aih"><b>What you will need</b><button class="aix" type="button">Got it</button></div><div class="aim" style="display:block"><p class="mute" style="margin:0 0 10px">Have these handy so your numbers come out right. You can start without them and fill things in later.</p>'+NEEDS.map(g=>'<div class="edh" style="margin:14px 0 6px">'+esc(g[0])+'</div><ul class="needl">'+g[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').join('')+'</div>';
   document.body.appendChild(s);s.querySelector('.aix').onclick=()=>{s.remove();try{localStorage.setItem('bpneed:'+S.cid,'1')}catch(e){}}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-needs]')){e.preventDefault();openNeeds()}});
+const APP_VERSION='1.1';
+const WHATS_NEW=[
+  ['Calmer Home screen','Removed the "Updated X days ago" warning from account tiles, and made the Take-home / Move money card collapsible like the rest.'],
+  ['Calm view preset','Focuses the Home screen on the 6 sections you use most. Tap "More tools in Settings" at the bottom or switch between Calm view and Show all anytime.'],
+  ['Trip & cost calculator','Inside Savings, tap Edit goal and open "Plan the total" to load a trip checklist, add a safety buffer, split by people, and see exact savings per check.'],
+  ['Simpler info popups','Shortened every "i" popup to plain, quick-to-read English.'],
+  ['Cloud sync (optional)','Sign in with Google in Settings to keep your Mac and iPhone synced automatically. Your data stays private to your own account.']
+];
+function openWhatsNew(){let s=document.getElementById('wns');if(s)s.remove();s=document.createElement('div');s.id='wns';s.className='ais';s.setAttribute('role','dialog');s.setAttribute('aria-label','What is new');
+  s.innerHTML='<div class="aih"><b>What\u2019s new in v'+APP_VERSION+'</b><button class="aix" type="button">Got it</button></div><div class="aim" style="display:block"><p class="mute" style="margin:0 0 10px">Here is what changed in this update. All of your saved data is untouched.</p>'+WHATS_NEW.map(g=>'<div class="edh" style="margin:14px 0 4px">'+esc(g[0])+'</div><p style="margin:0;line-height:1.45">'+esc(g[1])+'</p>').join('')+'<div class="btns" style="margin-top:20px"><button type="button" class="btn" data-wnok="1">Got it</button></div></div>';
+  const close=()=>{s.remove();try{localStorage.setItem('bpver',APP_VERSION)}catch(e){}};
+  document.body.appendChild(s);s.querySelector('.aix').onclick=close;s.querySelector('[data-wnok]').onclick=close}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-whatsnew]')){e.preventDefault();openWhatsNew()}});
+try{if(S.setup)localStorage.setItem('bpver',APP_VERSION);else if(localStorage.getItem('bpver')!==APP_VERSION)setTimeout(openWhatsNew,450)}catch(e){}
 try{if(S.setup&&!localStorage.getItem('bpneed:'+S.cid))setTimeout(openNeeds,400)}catch(e){if(S.setup)setTimeout(openNeeds,400)}
 window.__financesGetState=()=>S;
 window.__financesToast=noteToast;
