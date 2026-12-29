@@ -50,11 +50,11 @@ body[data-skin=white] select option{background:#fff}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .chip{flex:none;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:8px 14px;text-align:left;font:inherit;min-height:48px;cursor:pointer}
 .chip b{display:block;font-size:15px}.chip span{font-size:12px;color:var(--mute)}
-.chip[aria-pressed=true]{background:var(--sky);color:#06213a;border-color:var(--sky)}.chip[aria-pressed=true] span{color:#06213a}
+.chip[aria-pressed=true]{background:var(--sky);color:var(--onsky,#06213a);border-color:var(--sky)}.chip[aria-pressed=true] span{color:var(--onsky,#06213a)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .big{font-weight:300;font-size:clamp(40px,11vw,60px);line-height:1.05;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer;background:var(--sky);color:#06213a;width:100%}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer;background:var(--sky);color:var(--onsky,#06213a);width:100%}
 .btn.ghost{background:transparent;color:var(--sky);border:1px solid var(--line);width:auto}
 .btn.sm{min-height:40px;padding:8px 14px;font-size:14px;width:auto}
 .btn.rm{background:transparent;color:var(--pink);border:1px solid rgba(255,107,143,.4);font-weight:500;width:auto;min-height:40px;padding:8px 14px;font-size:14px}
@@ -427,6 +427,39 @@ body[data-skin=white] .dedit input,body[data-skin=white] .dedit select{backgroun
 .syncpill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--panel2);color:var(--mute);white-space:nowrap}
 .syncpill.ok{color:var(--mint)}.syncpill.bad{color:var(--pink)}.syncpill.busy{color:var(--sky)}
 .syncpill i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+/* ApexForm-inspired theme system */
+body{background-image:var(--glow,none);background-repeat:no-repeat;background-size:100% 340px;transition:background-color 240ms ease,color 240ms ease}
+.card,details.sec{border-radius:var(--rcard,26px);transition:background-color 220ms ease,border-color 220ms ease,border-radius 220ms ease}
+.btn{border-radius:var(--rbtn,999px)}
+.top h1,details.sec>summary h2,.big{font-family:var(--fdisp,inherit)}
+.tile{border-radius:var(--rtile,16px)}
+body[data-skin=obsidian]{color-scheme:dark;--bg:#0b0e11;--bar:#0b0e11;--panel:#161c24;--panel2:#12171d;--tile1:#161c24;--tile2:#1c2530;--line:#252e3a;--ink:#f1f5f9;--mute:#94a3b8;--sky:#22c55e;--mint:#4ade80;--pink:#ef4444;--s1:#22c55e;--s2:#38bdf8;--field:#0e1318;--segon:#252e3a;--onsky:#06210f;--hi:rgba(255,255,255,.06);--rcard:18px;--rbtn:14px;--rtile:16px;--glow:radial-gradient(circle at 80% -20%,rgba(34,197,94,.2),transparent 60%)}
+body[data-skin=steel]{color-scheme:dark;--bg:#09090b;--bar:#09090b;--panel:#18181b;--panel2:#111113;--tile1:#18181b;--tile2:#202024;--line:#2e2e33;--ink:#fafafa;--mute:#a1a1aa;--sky:#f4f4f5;--mint:#d4d4d8;--pink:#f87171;--s1:#f4f4f5;--s2:#71717a;--field:#0c0c0e;--segon:#3f3f46;--onsky:#09090b;--hi:rgba(255,255,255,.07);--rcard:6px;--rbtn:4px;--rtile:6px;--fdisp:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--glow:linear-gradient(135deg,rgba(255,255,255,.07) 0%,transparent 55%)}
+body[data-skin=teal]{color-scheme:dark;--bg:#07161b;--bar:#07161b;--panel:#102b35;--panel2:#0c222a;--tile1:#102b35;--tile2:#153845;--line:#1b4757;--ink:#f0fdff;--mute:#8fd3df;--sky:#14b8a6;--mint:#2dd4bf;--pink:#fb7185;--s1:#14b8a6;--s2:#fb923c;--field:#091b22;--segon:#1b4757;--onsky:#042f2e;--hi:rgba(255,255,255,.08);--rcard:24px;--rbtn:18px;--rtile:20px;--fdisp:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;--glow:radial-gradient(circle at 85% -15%,rgba(251,146,60,.24),rgba(20,184,166,.16) 45%,transparent 72%)}
+body[data-skin=cobalt]{color-scheme:dark;--bg:#090d16;--bar:#090d16;--panel:#151d30;--panel2:#101625;--tile1:#151d30;--tile2:#1c2640;--line:#24304d;--ink:#f8fafc;--mute:#9fb0d4;--sky:#6366f1;--mint:#22d3ee;--pink:#fb7185;--s1:#6366f1;--s2:#22d3ee;--field:#0c111e;--segon:#24304d;--onsky:#ffffff;--hi:rgba(255,255,255,.07);--rcard:18px;--rbtn:12px;--rtile:16px;--glow:radial-gradient(circle at 80% -20%,rgba(99,102,241,.28),rgba(34,211,238,.1) 50%,transparent 72%)}
+body[data-skin=crimson]{color-scheme:dark;--bg:#10090a;--bar:#10090a;--panel:#221417;--panel2:#190f11;--tile1:#221417;--tile2:#2d1a1e;--line:#3b2025;--ink:#fef2f2;--mute:#d6a4ab;--sky:#ef4444;--mint:#fbbf24;--pink:#f87171;--s1:#ef4444;--s2:#f59e0b;--field:#140b0d;--segon:#4c262c;--onsky:#ffffff;--hi:rgba(255,255,255,.06);--rcard:14px;--rbtn:10px;--rtile:12px;--glow:radial-gradient(circle at 80% -20%,rgba(239,68,68,.25),transparent 62%)}
+body[data-skin=white]{--glow:radial-gradient(circle at 80% -20%,rgba(13,148,136,.1),transparent 60%)}
+body[data-skin=obsidian] .card,body[data-skin=obsidian] details.sec,body[data-skin=obsidian] .tile,
+body[data-skin=steel] .card,body[data-skin=steel] details.sec,body[data-skin=steel] .tile,
+body[data-skin=teal] .card,body[data-skin=teal] details.sec,body[data-skin=teal] .tile,
+body[data-skin=cobalt] .card,body[data-skin=cobalt] details.sec,body[data-skin=cobalt] .tile,
+body[data-skin=crimson] .card,body[data-skin=crimson] details.sec,body[data-skin=crimson] .tile{border:1px solid var(--line)}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tcard{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer;transition:transform .14s ease,border-color .18s ease,background-color .18s ease}
+.tcard:active{transform:scale(.97)}
+.tcard[aria-pressed=true]{border-color:var(--sky);background:color-mix(in srgb,var(--sky) 14%,var(--panel2))}
+.tcard .tsw{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.tcard .tsws{display:flex;gap:4px;align-items:center}
+.tcard .tsws i{width:13px;height:13px;border-radius:50%;border:1px solid rgba(128,128,128,.35);display:inline-block}
+.tcard .tact{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--sky)}
+.tcard b{display:block;font-size:13px;font-weight:700;line-height:1.2}
+.tcard small{display:block;font-size:11px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcard:last-child:nth-child(odd){grid-column:1/-1}
+body[data-skin=obsidian] .seg,body[data-skin=steel] .seg,body[data-skin=teal] .seg,body[data-skin=cobalt] .seg,body[data-skin=crimson] .seg{border-radius:var(--rbtn,12px)}
+body[data-skin=obsidian] .seg button,body[data-skin=steel] .seg button,body[data-skin=teal] .seg button,body[data-skin=cobalt] .seg button,body[data-skin=crimson] .seg button{border-radius:calc(var(--rbtn,12px) - 2px)}
+body[data-skin=obsidian] .chip,body[data-skin=steel] .chip,body[data-skin=teal] .chip,body[data-skin=cobalt] .chip,body[data-skin=crimson] .chip{border:1px solid var(--line);border-radius:var(--rbtn,12px)}
+body[data-skin=obsidian] .tcard,body[data-skin=steel] .tcard,body[data-skin=teal] .tcard,body[data-skin=cobalt] .tcard,body[data-skin=crimson] .tcard{border-radius:var(--rbtn,14px)}
+body[data-skin=steel] .ic,body[data-skin=steel] .back{border-radius:var(--rbtn,4px)}
 </style></head><body><div id="app"><p class="wrap">Loading your bills...</p></div>
 <script type="application/json" id="state">null</script>
 <script id="main">{
@@ -871,7 +904,7 @@ function settingsView(){
   '<div class="card"><h2 style="font-size:17px;margin:0 0 10px">Leftover money'+IB('spendmode')+'</h2><div class="seg" role="group" aria-label="Leftover money"><button data-spm="one" aria-pressed="'+(S.spendMode!=='cat')+'">One amount</button><button data-spm="cat" aria-pressed="'+(S.spendMode==='cat')+'">By category</button></div>'+
   (S.spendMode==='cat'?(S.cats||[]).map(c=>{const k='ct|'+esc(c.id)+'|';return '<div class="lrow">'+rmBtn('cat|'+c.id)+'<div class="g2" style="align-items:end">'+fld(k+'name','Category','text',c.name||'',' placeholder="Groceries"')+'<div><label for="'+k+'val">'+(c.kind==='pct'?'Percent':'Amount')+' per check</label><div style="display:flex;gap:6px"><input type="number" inputmode="decimal" step="0.01" id="'+k+'val" data-f="'+k+'val" value="'+esc(c.val||'')+'" style="flex:1;min-width:0"><select id="'+k+'kind" data-f="'+k+'kind" aria-label="Amount or percent" style="width:64px"><option value="amt"'+(c.kind!=='pct'?' selected':'')+'>$</option><option value="pct"'+(c.kind==='pct'?' selected':'')+'>%</option></select></div></div></div></div>'}).join('')+'<div class="btns"><button class="btn ghost sm" id="catadd">Add category</button></div>':'')+'</div>'+
   '<div class="sgh">Display</div>'+
-  '<div class="card"><h2 style="font-size:17px;margin:0 0 10px">Appearance</h2><div class="seg" role="group" aria-label="Color">'+[['blue','Blue'],['navy','Navy'],['black','Black'],['white','White']].map(s=>'<button data-skin="'+s[0]+'" aria-pressed="'+((S.skin||'blue')===s[0])+'">'+s[1]+'</button>').join('')+'</div></div>'+
+  '<div class="card"><h2 style="font-size:17px;margin:0 0 4px">Appearance</h2><p class="mute small" style="margin:0 0 12px">Changes colors, corners, borders &amp; fonts instantly</p><div class="tgrid" role="group" aria-label="Theme">'+THEMES.map(t=>{const on=(S.skin||'blue')===t.id;return '<button type="button" class="tcard" data-skin="'+t.id+'" aria-pressed="'+on+'"><span class="tsw"><span class="tsws">'+t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>'+(on?'<span class="tact">Active</span>':'')+'</span><b>'+esc(t.n)+'</b><small>'+esc(t.m)+'</small></button>'}).join('')+'</div></div>'+
   '<div class="card" id="homesec"><h2 style="font-size:17px;margin:0 0 10px">Home screen</h2><div class="seg" style="margin-bottom:10px" role="group" aria-label="Home screen preset"><button type="button" data-hpreset="lean" aria-pressed="'+((S.hidden||[]).length===LEAN_HIDDEN.length&&LEAN_HIDDEN.every(k=>S.hidden.includes(k)))+'">Calm view</button><button type="button" data-hpreset="all" aria-pressed="'+(!(S.hidden||[]).length)+'">Show all</button></div>'+lay+'<p class="mute small" style="margin:10px 0 0">To move account tiles, press and hold one on the home screen.</p></div>'+
   '<div class="sgh">Help</div>'+
   '<div class="card lst"><button class="lrw" data-guide>How to use the app'+IC.chev+'</button><button class="lrw" data-needs="1">What you will need'+IC.chev+'</button><button class="lrw" data-whatsnew="1"><span>What\u2019s new</span><span style="display:inline-flex;align-items:center;gap:6px"><span class="mute small">v'+APP_VERSION+'</span>'+IC.chev+'</span></button></div>'+
@@ -879,10 +912,23 @@ function settingsView(){
   '<div class="card"><h2 style="font-size:17px;margin:0 0 10px">Backup</h2><div class="btns" style="margin-top:0"><button class="btn ghost sm" id="dlbak">Download backup</button><input type="file" id="impfile" accept=".json,.html,.htm,application/json,text/html" style="display:none"><button class="btn ghost sm" id="impbtn">Import backup file</button><button class="btn ghost sm" id="copy">Copy backup</button><button class="btn ghost sm" id="csvb">Export bills (CSV)</button><button class="btn ghost sm" id="csvh">Export history (CSV)</button><span class="mute small" id="copymsg"></span></div><details style="margin-top:10px"><summary class="mute small" style="cursor:pointer">Restore from a backup</summary><textarea id="restore" rows="4" style="margin-top:8px" aria-label="Paste backup"></textarea><div class="btns"><button class="btn ghost sm" id="restoreok">Restore</button></div></details>'+
   rmWide('fresh|all','Start fresh (erase everything)')+'</div>';
 }
+const THEMES=[
+  {id:'blue',n:'Classic Blue',m:'Original bank navy & sky',sw:['#0b1726','#7cc4ff','#6fe0bd'],bar:'#0b1726'},
+  {id:'obsidian',n:'Apex Obsidian',m:'Default dark \u2022 Emerald',sw:['#0b0e11','#22c55e','#38bdf8'],bar:'#0b0e11'},
+  {id:'steel',n:'Industrial Steel',m:'Sharp edges \u2022 Mono headers',sw:['#09090b','#f4f4f5','#71717a'],bar:'#09090b'},
+  {id:'teal',n:'Coastal Teal',m:'Ocean slate \u2022 Soft rounded',sw:['#07161b','#14b8a6','#fb923c'],bar:'#07161b'},
+  {id:'cobalt',n:'Kinetic Cobalt',m:'Midnight slate \u2022 Indigo & cyan',sw:['#090d16','#6366f1','#22d3ee'],bar:'#090d16'},
+  {id:'crimson',n:'Crimson Iron',m:'Bold charcoal \u2022 Red & amber',sw:['#10090a','#ef4444','#f59e0b'],bar:'#10090a'},
+  {id:'navy',n:'Midnight Navy',m:'Deep blue night shell',sw:['#050d1f','#7cc4ff','#6fe0bd'],bar:'#050d1f'},
+  {id:'black',n:'Pure Black',m:'OLED black \u2022 iOS blue',sw:['#000000','#0a84ff','#30d158'],bar:'#000000'},
+  {id:'white',n:'Clean Daylight',m:'Bright crisp light mode',sw:['#f2f2f7','#007aff','#34c759'],bar:'#f2f2f7'}
+];
+const THEME_MAP=Object.fromEntries(THEMES.map(t=>[t.id,t]));
 function render(){
   try{applyStubs()}catch(e){}
-  document.body.dataset.skin=S.skin||'blue';
-  {const sk=S.skin||'blue',tc=document.getElementById('themecolor'),ib=document.getElementById('iosbar');if(tc)tc.content=({blue:'#0b1726',navy:'#050d1f',black:'#000000',white:'#ffffff'})[sk]||'#0b1726';if(ib)ib.content=sk==='white'?'default':'black-translucent'}
+  const sk=THEME_MAP[S.skin]?S.skin:'blue';
+  document.body.dataset.skin=sk;
+  {const tc=document.getElementById('themecolor'),ib=document.getElementById('iosbar');if(tc)tc.content=THEME_MAP[sk].bar;if(ib)ib.content=sk==='white'?'default':'black-translucent'}
   if(view==='settings'){app.innerHTML='<header class="top"><div class="wrap"><button class="back" data-view="home">'+IC.back+'Finances</button><h1 style="flex:1;text-align:center;font-size:17px;font-weight:600;margin-right:56px">Settings</h1></div></header><main class="wrap">'+settingsView()+'</main>'+(status?'<div class="status" id="status">'+esc(status)+'</div>':'');return}
   const F=forecast(),parts=homeParts(F);
   const hcnt=(S.hidden||[]).filter(k=>LAYOUT.includes(k)).length;
@@ -1281,10 +1327,10 @@ function openNeeds(){let s=document.getElementById('nds');if(s)s.remove();s=docu
   s.innerHTML='<div class="aih"><b>What you will need</b><button class="aix" type="button">Got it</button></div><div class="aim" style="display:block"><p class="mute" style="margin:0 0 10px">Have these handy so your numbers come out right. You can start without them and fill things in later.</p>'+NEEDS.map(g=>'<div class="edh" style="margin:14px 0 6px">'+esc(g[0])+'</div><ul class="needl">'+g[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').join('')+'</div>';
   document.body.appendChild(s);s.querySelector('.aix').onclick=()=>{s.remove();try{localStorage.setItem('bpneed:'+S.cid,'1')}catch(e){}}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-needs]')){e.preventDefault();openNeeds()}});
-const APP_VERSION='1.5';
+const APP_VERSION='1.6';
 const WHATS_NEW=[
-  ['Smarter paycheck averages','Unusually big checks (overtime, extra shifts, or bonuses) are now skipped automatically just like short checks once you have 3+ checks logged.'],
-  ['Skip in average toggle','Under Pay statements, any check now has a "Skip in average" checkbox so one-off paychecks never throw off future months.']
+  ['New Apex-style themes','Added Apex Obsidian, Industrial Steel (sharp corners + mono headers), Coastal Teal, Kinetic Cobalt, and Crimson Iron alongside the original Blue, Navy, Black, and Clean Daylight themes.'],
+  ['Visual theme picker','Settings \u2192 Appearance now shows a 2-column swatch grid so you can preview each theme\u2019s palette at a glance. Your choice syncs across your Mac and iPhone.']
 ];
 function openWhatsNew(){let s=document.getElementById('wns');if(s)s.remove();s=document.createElement('div');s.id='wns';s.className='ais';s.setAttribute('role','dialog');s.setAttribute('aria-label','What is new');
   s.innerHTML='<div class="aih"><b>What\u2019s new in v'+APP_VERSION+'</b><button class="aix" type="button">Got it</button></div><div class="aim" style="display:block"><p class="mute" style="margin:0 0 10px">Here is what changed in this update. All of your saved data is untouched.</p>'+WHATS_NEW.map(g=>'<div class="edh" style="margin:14px 0 4px">'+esc(g[0])+'</div><p style="margin:0;line-height:1.45">'+esc(g[1])+'</p>').join('')+'<div class="btns" style="margin-top:20px"><button type="button" class="btn" data-wnok="1">Got it</button></div></div>';
