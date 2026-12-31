@@ -1342,6 +1342,8 @@ function stubHtml(st,net){const L=(a,b,s)=>'<div class="row"><span class="'+(s?'
   if(st.start)h+=L('Pay period',esc(st.start)+' to '+esc(st.end));
   if(st.hours)h+=L('Hours',r2(st.hours));
   if(st.gross)h+=L('Gross pay',money(st.gross),1);
+  const ek=st.earn?Object.keys(st.earn).filter(k=>st.earn[k]&&num(st.earn[k].a)>0):[];
+  if(ek.length)h+=ek.map(k=>{const it=st.earn[k],hr=num(it.h)?' ('+r2(it.h)+'h)':'';return '<div class="row" style="padding:3px 0 3px 12px;border-top:0"><span class="mute small">'+esc(ETYPE[k]||k)+hr+'</span><span class="amt small mute">'+money(it.a)+'</span></div>'}).join('');
   const tx=r2(['fed','state','ss','med','sdi'].reduce((s,k)=>s+num(st[k]),0));if(tx)h+=L('Taxes','-'+money(tx));
   if(st.ret)h+=L('401k','-'+money(st.ret));
   return h+L('Take-home',money(net),1)}
@@ -1441,9 +1443,9 @@ function openNeeds(){let s=document.getElementById('nds');if(s)s.remove();s=docu
   s.innerHTML='<div class="aih"><b>What you will need</b><button class="aix" type="button">Got it</button></div><div class="aim" style="display:block"><p class="mute" style="margin:0 0 10px">Have these handy so your numbers come out right. You can start without them and fill things in later.</p>'+NEEDS.map(g=>'<div class="edh" style="margin:14px 0 6px">'+esc(g[0])+'</div><ul class="needl">'+g[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').join('')+'</div>';
   document.body.appendChild(s);s.querySelector('.aix').onclick=()=>{s.remove();try{localStorage.setItem('bpneed:'+S.cid,'1')}catch(e){}}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-needs]')){e.preventDefault();openNeeds()}});
-const APP_VERSION='2.2';
+const APP_VERSION='2.3';
 const WHATS_NEW=[
-  ['Full accuracy & Undo audit','Fixed three subtle edge cases: Undoing an unchecked bill now restores the exact original paid amount even if you edited that bill later; editing an account tile in Set balance mode now includes an Undo toast; and entering $0 or negative in transfer boxes won\u2019t save a blank transfer.']
+  ['Earnings breakdown in Statement details','Pay statements now show a compact indented breakdown under Gross pay (including Holiday, Holiday worked, Floating holiday, Overtime, shift diff, and PTO with hours and pay) — including stubs you already uploaded.']
 ];
 function openWhatsNew(){let s=document.getElementById('wns');if(s)s.remove();s=document.createElement('div');s.id='wns';s.className='ais';s.setAttribute('role','dialog');s.setAttribute('aria-label','What is new');
   s.innerHTML='<div class="aih"><b>What\u2019s new in v'+APP_VERSION+'</b><button class="aix" type="button">Got it</button></div><div class="aim" style="display:block"><p class="mute" style="margin:0 0 10px">Here is what changed in this update. All of your saved data is untouched.</p>'+WHATS_NEW.map(g=>'<div class="edh" style="margin:14px 0 4px">'+esc(g[0])+'</div><p style="margin:0;line-height:1.45">'+esc(g[1])+'</p>').join('')+'<div class="btns" style="margin-top:20px"><button type="button" class="btn" data-wnok="1">Got it</button></div></div>';
