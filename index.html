@@ -89,6 +89,8 @@ details.sec .body{padding:0 16px 16px}
 .hact .hm b{display:block;font-weight:500}
 .hact .hm small{display:block;color:var(--mute);font-size:13px}
 .hact .hr{text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-72px);z-index:40;padding:7px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:500;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;transition:transform .18s ease,opacity .18s ease;opacity:0;white-space:nowrap}
+.ptr.on{opacity:1}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--sky);flex:none;margin:0}
 label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 input[type=number],input[type=text],input[type=date],input[type=month],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
@@ -485,7 +487,7 @@ const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 const has=v=>v!=null&&v!=='';
 const today=iso(new Date()),T0=parse(today);
 const LAYOUT=['tiles','checks','move','due','bills','debt','fc','sav','hist','pays','whatif'];
-const LEAN_HIDDEN=['fc','hist','pays','whatif'];
+const LEAN_HIDDEN=['fc','pays','whatif'];
 const LNAME={tiles:'Account balances',checks:'Paychecks',move:'Move money',due:'Due before next check',fc:'Forecast',sav:'Savings',bills:'Bills & payments',pays:'Pay statements',whatif:'Pay what-if',debt:'Debt payoff',hist:'History'};
 const PPY={weekly:52,biweekly:26,semimonthly:24,monthly:12};
 function vLog(j){return [...new Set([...(j.log||[]),j.anchor].filter(Boolean))].sort().map(parse).filter(d=>!isNaN(d))}
@@ -519,6 +521,8 @@ const wi={job:'',hours:'',rate:'',salary:'',bonus:''};
 const UIL='bpui:'+S.cid;try{const L=JSON.parse(localStorage.getItem(UIL)||'null');if(Array.isArray(L))openSecs=new Set(L)}catch(e){}
 try{if(!localStorage.getItem('bpmove1:'+S.cid)){openSecs.add('move');localStorage.setItem('bpmove1:'+S.cid,'1')}}catch(e){}
 try{if(!S.setup&&!localStorage.getItem('bplean1:'+S.cid)){localStorage.setItem('bplean1:'+S.cid,'1');if(!Array.isArray(S.hidden)||!S.hidden.length){S.hidden=LEAN_HIDDEN.slice();setTimeout(save,600)}}}catch(e){}
+try{if(!S.setup&&!localStorage.getItem('bphist1:'+S.cid)){localStorage.setItem('bphist1:'+S.cid,'1');if(Array.isArray(S.hidden)&&S.hidden.includes('hist')){S.hidden=S.hidden.filter(k=>k!=='hist');setTimeout(save,600)}}}catch(e){}
+let histAll=false;
 const saveUI=()=>{try{localStorage.setItem(UIL,JSON.stringify([...openSecs]))}catch(e){}};
 try{const u=JSON.parse(sessionStorage.getItem(UIK)||'null');if(u){sel=u.sel;openId=u.openId;openSub=u.openSub;view=u.view||'home';openSecs=new Set(u.secs||['due']);setTimeout(()=>scrollTo(0,u.y||0),50);sessionStorage.removeItem(UIK)}}catch(e){}
 const money=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -901,7 +905,7 @@ function actRowHtml(it){
   if(it.kind==='move')return '<div class="hact"><div class="hm"><b>'+esc(it.name)+'</b><small>'+esc(ds)+' \u00b7 '+esc(it.sub)+'</small></div><div class="hr"><span class="amt">'+money(it.amt)+'</span><button type="button" class="undo-l" data-hmvundo="'+esc(it.ck+'|'+it.aid)+'">Undo</button></div></div>';
   return '<div class="hact"><div class="hm"><b>'+esc(it.name)+'</b><small>'+esc(ds)+' \u00b7 '+esc(it.sub)+'</small></div><div class="hr"><span class="amt">'+money(it.amt)+'</span><button type="button" class="undo-l" data-hsmvundo="'+esc(it.ck+'|'+it.gid)+'">Undo</button></div></div>';
 }
-function histSec(){const M=histMonths(),log=activityLog(),actHtml=log.length?'<div class="edh" style="margin:0 0 6px">Recent payments & transfers</div>'+log.slice(0,8).map(actRowHtml).join('')+(log.length>8?'<div class="btns" style="margin-top:8px"><button type="button" class="btn ghost sm" data-view="history">See all ('+log.length+')</button></div>':''):'<p class="mute small" style="margin:0">Check off a bill or record a transfer and it will show up here with the date.</p>';
+function histSec(){const M=histMonths(),log=activityLog(),shown=histAll?log:log.slice(0,8),actHtml=log.length?'<div class="edh" style="margin:0 0 6px">Paid bills & transfers</div>'+shown.map(actRowHtml).join('')+(log.length>8?'<div class="btns" style="margin-top:8px"><button type="button" class="btn ghost sm" data-histall="'+(histAll?'0':'1')+'">'+(histAll?'Show less':'Show all ('+log.length+')')+'</button></div>':''):'<p class="mute small" style="margin:0">Check off a bill or record a transfer and it will show up here with the date.</p>';
   if(!M.length)return sec('hist','History'+IB('hist'),log.length?log.length+' items':'',actHtml+balSvg());
   const full=M.filter(m=>!m.cur),avg=full.length?r2(full.reduce((s,m)=>s+m.left,0)/full.length):null,six=M.slice(-6);
   const lg='<div style="display:flex;gap:14px;font-size:13px;margin:12px 0 6px"><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:var(--s1);display:inline-block"></i>Take-home</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:var(--s2);display:inline-block"></i>Bills</span></div>';
@@ -991,12 +995,11 @@ function render(){
   document.body.dataset.skin=sk;
   {const tc=document.getElementById('themecolor'),ib=document.getElementById('iosbar');if(tc)tc.content=THEME_MAP[sk].bar;if(ib)ib.content=sk==='white'?'default':'black-translucent'}
   if(view==='settings'){app.innerHTML='<header class="top"><div class="wrap"><button class="back" data-view="home">'+IC.back+'Finances</button><h1 style="flex:1;text-align:center;font-size:17px;font-weight:600;margin-right:56px">Settings</h1></div></header><main class="wrap">'+settingsView()+'</main>'+(status?'<div class="status" id="status">'+esc(status)+'</div>':'');return}
-  if(view==='history'){app.innerHTML='<header class="top"><div class="wrap"><button class="back" data-view="home">'+IC.back+'Finances</button><h1 style="flex:1;text-align:center;font-size:17px;font-weight:600;margin-right:56px">History</h1></div></header><main class="wrap">'+historyView()+'</main>'+(status?'<div class="status" id="status">'+esc(status)+'</div>':'');return}
   const F=forecast(),parts=homeParts(F);
   const hcnt=(S.hidden||[]).filter(k=>LAYOUT.includes(k)).length;
   const moreLink=(!S.setup&&hcnt)?'<div style="text-align:center;margin:18px 0 4px"><button type="button" class="undo-l mute small" data-moretools="1">More tools in Settings ('+hcnt+' hidden)</button></div>':'';
   {const oldBar=app.querySelector('.chips');if(oldBar)prevChipScroll=oldBar.scrollLeft}
-  app.innerHTML='<header class="top"><div class="wrap"><h1>Finances</h1><div style="display:flex;gap:8px">'+(S.setup?'':'<button class="ic" data-view="history" aria-label="History">'+IC.clock+'</button>')+'<button class="ic" data-view="settings" aria-label="Settings">'+IC.gear+'</button></div></div></header><main class="wrap">'+gsCard()+(S.setup?'':dueSoon())+(S.setup?'':'<div class="xall"><button type="button" data-xall="1">Expand all</button><span aria-hidden="true">\u00b7</span><button type="button" data-xall="0">Collapse all</button></div>')+S.layout.filter(k=>!S.hidden.includes(k)).map(k=>parts[k]||'').join('')+moreLink+'</main>'+(status?'<div class="status" id="status">'+esc(status)+'</div>':'');
+  app.innerHTML='<header class="top"><div class="wrap"><h1>Finances</h1><div style="display:flex;gap:2px"><button class="ic" data-view="settings" aria-label="Settings">'+IC.gear+'</button></div></div></header><main class="wrap">'+gsCard()+(S.setup?'':dueSoon())+(S.setup?'':'<div class="xall"><button type="button" data-xall="1">Expand all</button><span aria-hidden="true">\u00b7</span><button type="button" data-xall="0">Collapse all</button></div>')+S.layout.filter(k=>!S.hidden.includes(k)).map(k=>parts[k]||'').join('')+moreLink+'</main>'+(status?'<div class="status" id="status">'+esc(status)+'</div>':'');
   const svg=document.getElementById('fc');if(svg){if(window.ResizeObserver){if(ro)ro.disconnect();ro=new ResizeObserver(()=>chart(svg,F));ro.observe(svg)}else chart(svg,F)}
   const ac=app.querySelector('.chip[aria-pressed="true"]');if(ac&&ac.parentElement){const bar=ac.parentElement;if(sel!==lastChipSel){lastChipSel=sel;bar.scrollLeft=Math.max(0,ac.offsetLeft-bar.offsetLeft-16)}else bar.scrollLeft=prevChipScroll}
 }
@@ -1169,6 +1172,7 @@ app.addEventListener('click',e=>{
   if(ds.huncheck){const key=ds.huncheck,r=uncheckPaid(key),nm=(r&&r.name)||'bill',amt=(r&&r.amt)||0;change();undoToast('Unchecked '+nm+(amt?' (+'+money(amt)+' back)':''),()=>{checkPaid(key,r&&r.paidOn);change()});return}
   if(ds.hmvundo){const parts=ds.hmvundo.split('|'),p=paydays().find(q=>q.key===parts[0]),id=parts[1];if(!p)return;const m0=movedOf(p,id);setMoved(p,id,'');change();undoToast('Undid '+money(m0||0)+' move',()=>{setMoved(p,id,m0);change()});return}
   if(ds.hsmvundo){const parts=ds.hsmvundo.split('|'),p=paydays().find(q=>q.key===parts[0]),gid=parts[1];if(!p)return;const m0=savMovedOf(p,gid);setSavMoved(p,gid,'');change();undoToast('Undid '+money(m0||0)+' savings transfer',()=>{setSavMoved(p,gid,m0);change()});return}
+  if(ds.histall!=null){histAll=ds.histall==='1';paint();return}
   if(ds.mvall){const p=curP(),x=plan(p,forecast()),dd=job(p.job).deposit===ds.mvall?0:(depMap(p)[ds.mvall]||0),m0=movedOf(p,ds.mvall)||0,full=r2(Math.max(0,(x.by[ds.mvall]||0)-dd)),inp=document.getElementById('mvi|'+ds.mvall),raw=mvPick[ds.mvall]!=null?mvPick[ds.mvall]:(inp?inp.value:''),amt=raw===''?r2(full-m0):r2(num(raw));delete mvPick[ds.mvall];setMoved(p,ds.mvall,r2(Math.max(0,m0+amt)));change();return}
   if(ds.sorst){const id=ds.sorst,c=S.checks[sel],prev=c&&c.so&&has(c.so[id])?c.so[id]:null;if(c&&c.so)delete c.so[id];change();if(prev!=null)undoToast('Reset to plan amount',()=>{const c2=S.checks[sel]||(S.checks[sel]={});c2.so=c2.so||{};c2.so[id]=prev;change()});return}
   if(ds.matchnn){const p=curP(),id=ds.matchnn,a=acct(id);if(!p||!a)return;const c=S.checks[p.key]||(S.checks[p.key]={});c.so=c.so||{};const prev=has(c.so[id])?c.so[id]:null;const dd=job(p.job).deposit===id?0:(depMap(p)[id]||0);const m=movedOf(p,id)||0;const nn=needNow(a);c.so[id]=r2(nn+m+dd);change();undoToast('Matched '+money(nn)+' shortfall',()=>{if(prev==null)delete c.so[id];else c.so[id]=prev;change()});return}
@@ -1246,7 +1250,41 @@ const onField=e=>{
   if(f.indexOf('wi|')===0){wi[f.slice(3)]=v;paint();return}
   if(f==='upjob'){upJob=v;paint();return}
   if(f==='payon'){const p=curP(),c=S.checks[p.key]||(S.checks[p.key]={});const nd=v?parse(v):null,od=parse(p.orig);if(nd&&Math.abs(nd-od)>10*864e5){noteToast('Pick a date within 10 days of '+fmt(od));paint();return}if(v&&v!==p.orig)c.on=v;else delete c.on;if(!Object.keys(c).length)delete S.checks[p.key];PD=null;change();return}
-  if(f==='net'){const p=curP(),c=S.checks[p.key]||(S.checks[p.key]={});c.net=v===''?'':num(v);if(v==='')delete c.excl}
+  if(f==='net'){
+    const p=curP(),c=S.checks[p.key]||(S.checks[p.key]={});
+    const prevHad=has(c.net),prevNet=prevHad?num(c.net):0,prevExcl=c.excl,prevAdj=c.depAdj?Object.assign({},c.depAdj):null,prevBase=has(c.depBase)?num(c.depBase):null;
+    const isClear=v==='',nv=isClear?0:num(v);
+    let delta=0,lbl='';
+    if(p.iso<=today){
+      const j=job(p.job),dmAmt=amt=>{const sgn=amt<0?-1:1,abs=Math.abs(amt),out={};let left=abs;(j.splits||[]).forEach(s=>{if(!acct(s.acct)||s.acct===j.deposit)return;let sv=s.kind==='pct'?r2(abs*num(s.val)/100):num(s.val);sv=r2(Math.max(0,Math.min(sv,left)));left=r2(left-sv);out[s.acct]=r2((out[s.acct]||0)+sgn*sv)});out[j.deposit]=r2((out[j.deposit]||0)+sgn*left);return out};
+      if(isClear){
+        if(prevAdj){Object.keys(prevAdj).forEach(aid=>{const d=-num(prevAdj[aid]);if(d){adj(aid,d);delta=r2(delta+d)}});delete c.depAdj;delete c.depBase}
+      }else{
+        const base=prevBase!=null?prevBase:(prevHad?prevNet:0);
+        const oldMap=prevAdj||{},newMap=dmAmt(r2(nv-base));
+        [...new Set(Object.keys(oldMap).concat(Object.keys(newMap)))].forEach(aid=>{const d=r2(num(newMap[aid])-num(oldMap[aid]));if(d){adj(aid,d);delta=r2(delta+d)}});
+        c.depBase=base;c.depAdj=newMap;
+      }
+      const depA=acct(j.deposit);lbl=(j.splits&&j.splits.length)?'your accounts':(depA?tileName(depA):'Checking');
+    }
+    c.net=isClear?'':nv;if(isClear)delete c.excl;
+    if(!Object.keys(c).length)delete S.checks[p.key];
+    change();
+    if(delta){
+      const msg=delta>0?'Added '+money(delta)+' to '+lbl:'Adjusted '+lbl+' by -'+money(Math.abs(delta));
+      undoToast(msg,()=>{
+        const c2=S.checks[p.key]||(S.checks[p.key]={});
+        if(prevAdj){const cur=c2.depAdj||{};[...new Set(Object.keys(cur).concat(Object.keys(prevAdj)))].forEach(aid=>adj(aid,r2(num(prevAdj[aid])-num(cur[aid]))));c2.depAdj=prevAdj}
+        else if(c2.depAdj){Object.keys(c2.depAdj).forEach(aid=>adj(aid,-num(c2.depAdj[aid])));delete c2.depAdj}
+        if(prevBase!=null)c2.depBase=prevBase;else delete c2.depBase;
+        if(prevHad)c2.net=prevNet;else c2.net='';
+        if(prevExcl!=null)c2.excl=prevExcl;else delete c2.excl;
+        if(!Object.keys(c2).length)delete S.checks[p.key];
+        change();
+      });
+    }
+    return;
+  }
   else if(f.indexOf('excl|')===0){const c=S.checks[f.slice(5)];if(c)c.excl=v}
   else if(f.indexOf('show|')===0){const k=f.slice(5);S.hidden=S.hidden.filter(x=>x!==k);if(!v)S.hidden.push(k)}
   else if(f.indexOf('ao|')===0){const parts=f.split('|'),b=S.bills.find(q=>q.id===parts[2]);if(b){b.amtOver=b.amtOver||{};if(v==='')delete b.amtOver[parts[1]];else b.amtOver[parts[1]]=num(v)}}
@@ -1396,9 +1434,11 @@ function openNeeds(){let s=document.getElementById('nds');if(s)s.remove();s=docu
   s.innerHTML='<div class="aih"><b>What you will need</b><button class="aix" type="button">Got it</button></div><div class="aim" style="display:block"><p class="mute" style="margin:0 0 10px">Have these handy so your numbers come out right. You can start without them and fill things in later.</p>'+NEEDS.map(g=>'<div class="edh" style="margin:14px 0 6px">'+esc(g[0])+'</div><ul class="needl">'+g[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').join('')+'</div>';
   document.body.appendChild(s);s.querySelector('.aix').onclick=()=>{s.remove();try{localStorage.setItem('bpneed:'+S.cid,'1')}catch(e){}}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-needs]')){e.preventDefault();openNeeds()}});
-const APP_VERSION='1.9.1';
+const APP_VERSION='2.0';
 const WHATS_NEW=[
-  ['Clearer custom transfer amounts','If a check has a custom transfer amount locked in (for example from tapping \u201cMove $X instead\u201d), it now says \u201cCustom amount (plan $X)\u201d with a one-tap \u201cUse plan\u201d link right on the row (and Undo).']
+  ['History moved into its own dropdown','Removed the clock icon from the top bar. Your paid bills and transfers (with editable dates, Uncheck, and Undo) now live right inside the History tab on the home screen, with a Show all toggle.'],
+  ['Pull down to refresh','Swipe down from the top of the screen anytime to sync and pull in the latest app version — handy on iPhone when installed to your Home Screen.'],
+  ['Take-home updates your deposit account','Entering or editing Take-home on a check dated today or earlier automatically adds the difference to Checking (or your split deposit accounts), with a one-tap Undo toast.']
 ];
 function openWhatsNew(){let s=document.getElementById('wns');if(s)s.remove();s=document.createElement('div');s.id='wns';s.className='ais';s.setAttribute('role','dialog');s.setAttribute('aria-label','What is new');
   s.innerHTML='<div class="aih"><b>What\u2019s new in v'+APP_VERSION+'</b><button class="aix" type="button">Got it</button></div><div class="aim" style="display:block"><p class="mute" style="margin:0 0 10px">Here is what changed in this update. All of your saved data is untouched.</p>'+WHATS_NEW.map(g=>'<div class="edh" style="margin:14px 0 4px">'+esc(g[0])+'</div><p style="margin:0;line-height:1.45">'+esc(g[1])+'</p>').join('')+'<div class="btns" style="margin-top:20px"><button type="button" class="btn" data-wnok="1">Got it</button></div></div>';
@@ -1415,6 +1455,24 @@ render();
 idbGet(KEY).then(L=>{if(L&&((L.savedAt||0)>(S.savedAt||0))){S=migrate(L);LAYOUT.forEach(k=>{if(!S.layout.includes(k))S.layout.push(k)});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}}).catch(()=>{});
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
+(function(){
+  let py=0,pull=0,armed=false,busy=false;
+  const el=document.createElement('div');el.id='ptr';el.className='ptr';el.setAttribute('aria-hidden','true');el.textContent='Pull to refresh';document.body.appendChild(el);
+  const block=t=>!!(busy||jig||SW||document.querySelector('.ais')||(t&&t.closest&&t.closest('input,textarea,select,.chips')));
+  document.addEventListener('touchstart',e=>{if(window.scrollY>0||e.touches.length!==1||block(e.target)){py=0;return}py=e.touches[0].clientY;pull=0;armed=false},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!py||e.touches.length!==1)return;if(window.scrollY>0){py=0;el.classList.remove('on');el.style.transform='translate(-50%,-72px)';return}
+    const dy=e.touches[0].clientY-py;if(dy<=8)return;pull=Math.min(110,dy*0.6);armed=pull>=52;
+    el.textContent=armed?'Release to refresh':'Pull to refresh';el.classList.add('on');el.style.transform='translate(-50%,'+(pull-52)+'px)';
+    if(dy>14)try{e.preventDefault()}catch(err){}},{passive:false});
+  const end=async()=>{if(!py)return;py=0;if(!armed){el.classList.remove('on');el.style.transform='translate(-50%,-72px)';pull=0;return}
+    busy=true;el.textContent='Refreshing...';el.classList.add('on');el.style.transform='translate(-50%,8px)';
+    try{if(timer){clearTimeout(timer);timer=null;await save()}}catch(err){}
+    try{if(window.FinancesSync&&window.FinancesSync.user&&window.FinancesSync.syncNow)await window.FinancesSync.syncNow()}catch(err){}
+    try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}}catch(err){}
+    if(navigator.onLine){location.reload()}else{busy=false;el.classList.remove('on');el.style.transform='translate(-50%,-72px)';paint();noteToast('Refreshed (offline)')}};
+  document.addEventListener('touchend',end,{passive:true});
+  document.addEventListener('touchcancel',()=>{py=0;armed=false;pull=0;el.classList.remove('on');el.style.transform='translate(-50%,-72px)'},{passive:true});
+})();
 }
 </script>
 <script type="module" src="./firebase-sync.js"></script>
