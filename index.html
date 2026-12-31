@@ -664,13 +664,20 @@ function chart(svg,F){
 }
 function plan(p,F){
   const c=S.checks[p.key]||{},net=estNet(p);
-  const auto=setAsideBy(p),ovr=(c.so||{}),by=finalBy(p),B=billsA().id,catchup=!has(ovr[B])&&p.d>F.B0&&p.d>=T0&&p.d<=F.minD&&F.need>0?F.per:0;
+  const auto=setAsideBy(p),ovr=(c.so||{}),by=finalBy(p),B=billsA().id,jd=job(p.job).deposit,dm=depMap(p);
+  const catchup=!has(ovr[B])&&p.d>F.B0&&p.d>=T0&&p.d<=F.minD&&F.need>0?F.per:0;
   if(catchup){by[B]=r2((by[B]||0)+catchup);auto[B]=r2((auto[B]||0)+catchup)}
+  let shortBump=0;
+  const nxP=nextOf(p),isCur=p.iso<=today&&(!nxP||nxP.iso>today);
+  if(B!==jd&&isCur&&!has(ovr[B])){
+    const nn=needNow(billsA()),dd=dm[B]||0,mv=movedOf(p,B)||0,target=r2(nn+mv+dd);
+    if(target>(by[B]||0)){shortBump=r2(target-(by[B]||0));by[B]=target;auto[B]=target}
+  }
   const set=sum(by),move=r2(Math.min(set,net));
   let room=r2(net-move),save=0;const parts={};
   S.goals.forEach(g=>{const v=r2(Math.max(0,Math.min(goalPer(g,p),room)));if(v>0){parts[g.id]=v;room=r2(room-v);save=r2(save+v)}});
-  const dm=depMap(p),jd=job(p.job).deposit;Object.keys(dm).forEach(id=>{if(id===jd)return;const cov=(by[id]||0)+S.goals.filter(g=>g.acct===id).reduce((s,g)=>s+(parts[g.id]||0),0),ex=r2(Math.max(0,Math.min(dm[id]-cov,room)));if(ex>0){room=r2(room-ex);const a=acct(id);if(a&&a.type==='savings')save=r2(save+ex)}});
-  return{net:net,est:!has(c.net),by:by,auto:auto,ovr:ovr,set:set,catchup:catchup,move:move,short:r2(Math.max(0,set-net)),save:save,parts:parts,free:room};
+  Object.keys(dm).forEach(id=>{if(id===jd)return;const cov=(by[id]||0)+S.goals.filter(g=>g.acct===id).reduce((s,g)=>s+(parts[g.id]||0),0),ex=r2(Math.max(0,Math.min(dm[id]-cov,room)));if(ex>0){room=r2(room-ex);const a=acct(id);if(a&&a.type==='savings')save=r2(save+ex)}});
+  return{net:net,est:!has(c.net),by:by,auto:auto,ovr:ovr,set:set,catchup:catchup,shortBump:shortBump,move:move,short:r2(Math.max(0,set-net)),save:save,parts:parts,free:room};
 }
 
 const IC={gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
@@ -776,8 +783,10 @@ function homeParts(F){
     if(v<=0)return '<div class="row"><span>'+esc(tileName(a))+' <span class="mute small">deposited directly</span>'+IB('direct')+'</span><span class="amt">'+money(dd)+'</span></div>';
     const m=movedOf(p,a.id),s=r2(Math.max(0,v-dd-(m||0)));still=r2(still+s);if(m!=null)anyMoved=true;
     if(mvEdit===a.id&&s>0)return '<div class="row mved"><span>'+esc(tileName(a))+'<small class="mute" style="display:block">How much did you move?</small></span><span class="tr"><input id="mvin" type="number" inputmode="decimal" step="0.01" value="'+s.toFixed(2)+'" aria-label="Amount moved to '+esc(tileName(a))+'"><span class="tbtns"><button type="button" class="tcx" data-mvcancel="1">Cancel</button><button type="button" class="tsv" data-mvsave="'+esc(a.id)+'">Save</button></span></span></div>';
-    const cuNote=(a.id===B.id&&x.catchup>0)?'Includes '+money(x.catchup)+' catch-up':'';
-    const subParts=[];if(dd>0)subParts.push(money(dd)+' deposited directly');if(m!=null)subParts.push('moved '+money(m)+' of '+money(r2(v-dd)));if(cuNote)subParts.push(cuNote);else if(m==null&&dd===0)subParts.push(S.mode==='even'?'Even-split share':'Due before next check');
+    const cuParts=[];
+    if(a.id===B.id&&x.shortBump>0)cuParts.push('Includes +'+money(x.shortBump)+' to prevent shortfall');
+    else if(a.id===B.id&&x.catchup>0)cuParts.push('Includes '+money(x.catchup)+' catch-up');
+    const subParts=[];if(dd>0)subParts.push(money(dd)+' deposited directly');if(m!=null)subParts.push('moved '+money(m)+' of '+money(r2(v-dd)));if(cuParts.length)subParts.push(cuParts[0]);else if(m==null&&dd===0)subParts.push(S.mode==='even'?'Even-split share':'Due before next check');
     return '<div class="row"><span>Move to '+esc(tileName(a))+'<small class="mute" style="display:block">'+subParts.join(' \u00b7 ')+(m!=null?' <button type="button" class="undo-l" data-mvundo="'+esc(a.id)+'">Undo</button>':'')+'</small></span>'+(s>0?'<button type="button" class="mvamt" data-mvopen="'+esc(a.id)+'" aria-label="Record what you moved to '+esc(tileName(a))+'">'+money(s)+'</button>':'<span class="tag ok">Done</span>')+'</div>'}).join('');
   const savRows=S.goals.filter(g=>x.parts[g.id]).map(g=>{const target=x.parts[g.id],m=savMovedOf(p,g.id),s=r2(Math.max(0,target-(m||0))),sa=acct(g.acct),key='s:'+g.id;still=r2(still+s);if(m!=null)anyMoved=true;
     if(mvEdit===key&&s>0)return '<div class="row mved"><span>'+esc(g.name)+'<small class="mute" style="display:block">'+(sa?'Moved to '+esc(tileName(sa))+'?':'Saved for this goal?')+'</small></span><span class="tr"><input id="mvin" type="number" inputmode="decimal" step="0.01" value="'+s.toFixed(2)+'" aria-label="Amount saved for '+esc(g.name)+'"><span class="tbtns"><button type="button" class="tcx" data-mvcancel="1">Cancel</button><button type="button" class="tsv" data-smvsave="'+esc(g.id)+'">Save</button></span></span></div>';
@@ -787,7 +796,7 @@ function homeParts(F){
   const mvCount=targets.length+S.goals.filter(g=>x.parts[g.id]>0).length;
   const tot=Math.max(x.net,x.set+x.save,1),pc=v=>Math.max(0,v)/tot*100;
   const barHtml=(x.set>0||x.save>0||x.free>0)?'<div class="bar" role="img" aria-label="Paycheck split"><i style="width:'+pc(x.set).toFixed(1)+'%;background:var(--sky)"></i>'+(x.save>0?'<i style="width:'+pc(x.save).toFixed(1)+'%;background:var(--s2)"></i>':'')+'<i style="width:'+pc(x.free).toFixed(1)+'%;background:var(--mint)"></i></div><div class="legend"><span><i class="dot" style="background:var(--sky)"></i>All bills <em>'+money(x.set)+'</em></span>'+(x.save>0?'<span><i class="dot" style="background:var(--s2)"></i>Savings <em>'+money(x.save)+'</em></span>':'')+'<span><i class="dot" style="background:var(--mint)"></i>Yours <em>'+money(Math.max(0,x.free))+'</em></span></div>':'';
-  const nnNote=(B.id!==dep&&nnGap>0.01)?'<div class="warn" style="display:flex;flex-direction:column;gap:8px"><span><b>'+esc(tileName(B))+' is short '+money(nn)+' before '+(nxCheck?fmt(nxCheck.d):'next check')+'</b><br><span class="small">Includes your cushion. This check\u2019s transfer is '+money(bPlan)+' ('+money(nnGap)+' less). Update your '+esc(tileName(B))+' balance if it\u2019s outdated, or match the full shortfall below.</span></span><div class="btns" style="margin-top:0"><button type="button" class="btn ghost sm" data-matchnn="'+esc(B.id)+'">Move '+money(nn)+' instead</button></div></div>':'';
+  const nnNote=(B.id!==dep&&nnGap>0.01&&has(x.ovr[B.id]))?'<div class="warn" style="display:flex;flex-direction:column;gap:8px"><span><b>'+esc(tileName(B))+' is short '+money(nn)+' before '+(nxCheck?fmt(nxCheck.d):'next check')+'</b><br><span class="small">Your manual amount leaves it '+money(nnGap)+' short (+ cushion).</span></span><div class="btns" style="margin-top:0"><button type="button" class="btn ghost sm" data-matchnn="'+esc(B.id)+'">Move '+money(nn)+' instead</button></div></div>':(B.id!==dep&&x.shortBump>0.01&&movedOf(p,B.id)==null)?'<div class="info">Auto-added <b>'+money(x.shortBump)+'</b> so '+esc(tileName(B))+' covers everything due before '+(nxCheck?fmt(nxCheck.d):'next check')+' plus your cushion. Update your '+esc(tileName(B))+' balance if this looks high.</div>':'';
   let mc='<div><div class="row"><span class="mute">'+fmt(p.d)+(multi?' \u00b7 '+esc(j.name):'')+'</span><span class="mute small">Take-home'+IB('takehome')+'</span></div>'+
     '<div class="row" style="margin-top:2px"><span class="mute small">'+(p.iso!==p.orig?'Paid '+(p.iso<p.orig?'early':'late')+', usually '+fmt(parse(p.orig)):'Paid early or late?')+IB('payon')+'</span><input type="date" id="payon" data-f="payon" value="'+p.iso+'" aria-label="Date this check was paid" style="max-width:170px"></div>'+payNote(p)+
     '<div class="row" style="margin-top:2px"><span style="display:inline-flex;align-items:center"><span class="tag '+(nn?'bad':'ok')+'">'+(nn?esc(tileName(B))+' short '+money(nn):esc(tileName(B))+' covered')+'</span>'+IB('needed')+'</span><input type="number" inputmode="decimal" step="0.01" id="net" data-f="net" value="'+(has(c.net)?esc(c.net):'')+'" placeholder="'+money(estNet(p))+'" aria-label="Take-home on this check" style="max-width:140px;text-align:right"></div>'+
@@ -1331,10 +1340,9 @@ function openNeeds(){let s=document.getElementById('nds');if(s)s.remove();s=docu
   s.innerHTML='<div class="aih"><b>What you will need</b><button class="aix" type="button">Got it</button></div><div class="aim" style="display:block"><p class="mute" style="margin:0 0 10px">Have these handy so your numbers come out right. You can start without them and fill things in later.</p>'+NEEDS.map(g=>'<div class="edh" style="margin:14px 0 6px">'+esc(g[0])+'</div><ul class="needl">'+g[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').join('')+'</div>';
   document.body.appendChild(s);s.querySelector('.aix').onclick=()=>{s.remove();try{localStorage.setItem('bpneed:'+S.cid,'1')}catch(e){}}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-needs]')){e.preventDefault();openNeeds()}});
-const APP_VERSION='1.7';
+const APP_VERSION='1.8';
 const WHATS_NEW=[
-  ['Clearer "Total to move" card','Now clearly labels "Total to move (all transfers)", "Move to Bills", "Move to [goal]", and "All bills" in the color bar so every dollar lines up at a glance.'],
-  ['Shortfall explained + 1-tap match','The "Needed now" pill now says "Bills short $X" (or "Bills covered") and shows a plain explanation whenever your Bills account needs more than this check\u2019s even-split transfer, with a 1-tap "Move $X instead" button (and Undo).']
+  ['Total to move now covers shortfalls','When your Bills account is short before your next paycheck (including your cushion), Move to Bills automatically bumps up so you\u2019re never left short \u2014 and Yours to spend adjusts to match.']
 ];
 function openWhatsNew(){let s=document.getElementById('wns');if(s)s.remove();s=document.createElement('div');s.id='wns';s.className='ais';s.setAttribute('role','dialog');s.setAttribute('aria-label','What is new');
   s.innerHTML='<div class="aih"><b>What\u2019s new in v'+APP_VERSION+'</b><button class="aix" type="button">Got it</button></div><div class="aim" style="display:block"><p class="mute" style="margin:0 0 10px">Here is what changed in this update. All of your saved data is untouched.</p>'+WHATS_NEW.map(g=>'<div class="edh" style="margin:14px 0 4px">'+esc(g[0])+'</div><p style="margin:0;line-height:1.45">'+esc(g[1])+'</p>').join('')+'<div class="btns" style="margin-top:20px"><button type="button" class="btn" data-wnok="1">Got it</button></div></div>';
